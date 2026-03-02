@@ -1,3 +1,5 @@
+utils::globalVariables("id")
+
 #' Interactive Plotting for Functional Data
 #'
 #' Function for interactive plotting of functional data analysis results.
@@ -97,8 +99,6 @@
 #'}
 #'
 #'
-utils::globalVariables("id")
-
 plot_shiny <- function(obj, ...){
   UseMethod("plot_shiny")
 }
