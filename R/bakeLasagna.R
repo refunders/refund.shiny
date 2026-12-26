@@ -16,6 +16,8 @@ bakeLasagna <- function(data, data.long, covariate = NULL){
   ## NULLify global variables
   grid = plot.y = value = h = NULL
 
+  data = as.data.frame(data)
+
   if(length(covariate) == 0) {
     covariate = "indexList"
     data$indexList = factor("id")
