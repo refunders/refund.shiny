@@ -25,6 +25,7 @@
 plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
 
   fosr.obj <- obj
+  fosr.obj$data <- as.data.frame(fosr.obj$data)
 
   ### NULLify global values called in ggplot
   value = subj = covariate = UB = LB = residual = depth.rank = coef = grid = x = y = NULL
@@ -52,9 +53,14 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
 
   ## Tab 2: fitted values
   pred.list = names(attributes(terms(fosr.obj$terms))$dataClasses)[-1]
+  for(i in seq_along(pred.list)){
+    if(is.character(fosr.obj$data[[pred.list[i]]])){
+      fosr.obj$data[[pred.list[i]]] = factor(fosr.obj$data[[pred.list[i]]])
+    }
+  }
   fitted.help = "Fitted response curve for a subject with covariate values specified below."
   fitted.call <- vector("list", length(pred.list))
-  for(i in 1:length(pred.list)){
+  for(i in seq_along(pred.list)){
     fitted.call[[i]] =  eval(createInputCall(pred.list[i], get(pred.list[i], fosr.obj$data) ))
   }
 
@@ -109,7 +115,7 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
       #################################
 
       plotInputSpagheti <- reactive({
-        y.obs = fosr.obj$data[,names(attributes(terms(fosr.obj$terms))$dataClasses)[1]]
+        y.obs = unclass(fosr.obj$data[[names(attributes(terms(fosr.obj$terms))$dataClasses)[1]]])
         colnames(y.obs) = grid
         y.obs.m = melt(y.obs)
         colnames(y.obs.m) = c("subj", "grid", "value")
@@ -119,7 +125,7 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
         if(selected == "None") {
           y.obs.m$covariate = NULL
         } else {
-           y.obs.m$covariate = rep(fosr.obj$data[,selected], length(grid))
+           y.obs.m$covariate = rep(fosr.obj$data[[selected]], length(grid))
         }
         #y.obs.m
 
@@ -141,8 +147,8 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
         if(selected == "None") {
          covariate = NULL
         }
-        else if(length(table(fosr.obj$data[, selected])) < 3){
-          fosr.obj$data[, selected] = factor(fosr.obj$data[, selected])
+        else if(length(table(fosr.obj$data[[selected]])) < 3){
+          fosr.obj$data[[selected]] = factor(fosr.obj$data[[selected]])
           covariate = selected
         }
         else {
@@ -169,12 +175,12 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
         input.data = fosr.obj$data[1,]
 
         reassign = function(var, newdata){
-          if(is.numeric(fosr.obj$data[,var])){
+          if(is.numeric(fosr.obj$data[[var]])){
             var.value = as.numeric(newdata[var])
             #          } else if(is.factor(fosr.obj$data[,var]) & length(levels(fosr.obj$data[,var])) <=2){
             #            var.value = factor(levels(fosr.obj$data[,var])[newdata[var]+1], levels = levels(fosr.obj$data[,var]))
-          } else if(is.factor(fosr.obj$data[,var])){
-            var.value = factor(newdata[var], levels = levels(fosr.obj$data[,var]))
+          } else if(is.factor(fosr.obj$data[[var]])){
+            var.value = factor(newdata[var], levels = levels(fosr.obj$data[[var]]))
           }
           var.value
         }
@@ -218,7 +224,7 @@ plot_shiny.fosr = function(obj, xlab = "", ylab="", title = "", ...) {
       ## Code for Residual plot
       #################################
 
-      response = fosr.obj$data[,names(attributes(terms(fosr.obj$terms))$dataClasses)[1]]
+      response = unclass(fosr.obj$data[[names(attributes(terms(fosr.obj$terms))$dataClasses)[1]]])
       resid = response - fosr.obj$Yhat
       colnames(resid) = grid
       outs = outliers(resid, 1.5) # detects outliers

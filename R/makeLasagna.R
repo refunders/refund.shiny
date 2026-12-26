@@ -16,6 +16,8 @@ makeLasagna <- function(data, outcome, covariate = NULL){
   ## NULLify global variables
   hist = subj = NULL
 
+  data = as.data.frame(data)
+
   if(length(covariate) == 0) {
     covariate = "indexList"
     data$indexList = 1:dim(data)[1]}
@@ -30,7 +32,7 @@ makeLasagna <- function(data, outcome, covariate = NULL){
   }
 
   order.covar = data[order(data[[covariate]]),]
-  order.outcome = order.covar[[outcome]]
+  order.outcome = unclass(order.covar[[outcome]])
   J = dim(order.outcome)[2] ## J is number of observations per subject
   N = dim(order.outcome)[1] ## N is number of subjects
 
